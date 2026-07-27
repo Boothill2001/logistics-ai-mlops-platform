@@ -16,25 +16,65 @@ for tests and offline demos.
 
 ## Screenshots
 
-**Copilot Chat** — RAG answers with citations, batch analytics, RBAC denial for intern, private note leakage control:
+The **Waypoint** interface is one operational story rather than a collection
+of disconnected charts: detect risk, ground the decision, hold sensitive
+communication for approval, and inspect the evidence around the model.
 
-![Copilot Chat](docs/screenshots/02-copilot-chat.png)
+### 01 · Logistics control room
 
-**Human-in-the-loop** — email draft with `PENDING_APPROVAL` badge, never auto-sent:
+<p align="center">
+  <a href="docs/screenshots/00-waypoint-control-room.png">
+    <img src="docs/screenshots/00-waypoint-control-room.png" width="100%" alt="Waypoint logistics control room with priority lane, serving state, batch risk queue and controlled automation flow">
+  </a>
+</p>
+
+<p align="center"><sub><b>Recruiter view:</b> prediction, RAG, drafting and human approval are presented as one controlled decision flow.</sub></p>
+
+### 02 · Permission-aware operations copilot
+
+<p align="center">
+  <a href="docs/screenshots/01-waypoint-ops-copilot.png">
+    <img src="docs/screenshots/01-waypoint-ops-copilot.png" width="100%" alt="Operations copilot answering a customer contract question with route trace and grounded sources">
+  </a>
+</p>
+
+<p align="center"><sub><b>Trust boundary:</b> the active identity controls customer access before retrieval; every answer exposes its route and sources.</sub></p>
+
+### 03 · Delay risk lab
+
+<p align="center">
+  <a href="docs/screenshots/02-waypoint-delay-risk-lab.png">
+    <img src="docs/screenshots/02-waypoint-delay-risk-lab.png" width="100%" alt="Shipment delay risk lab with scenario inputs, role selector, probability, model version, latency and input signals">
+  </a>
+</p>
+
+<p align="center"><sub><b>Serving evidence:</b> a real API response shows risk band, sticky model version, latency and request trace; input signals are explicitly not presented as SHAP attribution.</sub></p>
+
+### 04 · Model operations
+
+<p align="center">
+  <a href="docs/screenshots/03-waypoint-model-operations.png">
+    <img src="docs/screenshots/03-waypoint-model-operations.png" width="100%" alt="Model operations view with production and canary registry, observed requests, batch risk and PSI drift">
+  </a>
+</p>
+
+<p align="center"><sub><b>Operational evidence:</b> the dashboard reads the registry, Prometheus counters, latest batch and PSI drift checks from the running platform.</sub></p>
+
+<details>
+<summary><b>Open additional safety-flow screenshots</b></summary>
+<br>
+
+**Human-in-the-loop** — an email draft is held in `PENDING_APPROVAL`; the
+copilot never sends it directly:
 
 ![Email Draft](docs/screenshots/01-email-draft.png)
 
-**RBAC demo** — intern blocked from customer A contract; admin sees public docs only (private note filtered); delay compensation answered from public policy with sources:
+**RBAC failure case** — an intern is blocked from Customer A data while an
+authorized role receives only permitted sources:
 
 ![RBAC Demo](docs/screenshots/03-rbac-demo.png)
 
-**Delay Prediction** — real-time ML inference with risk level, model version, latency:
-
-![Delay Prediction](docs/screenshots/04-delay-prediction.png)
-
-**Metrics Dashboard** — live Prometheus counters: request/error count, model version traffic, risk distribution:
-
-![Metrics](docs/screenshots/05-metrics.png)
+</details>
 
 ## Quickstart
 
