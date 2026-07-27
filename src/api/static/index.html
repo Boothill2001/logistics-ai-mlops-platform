@@ -1,477 +1,256 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Logistics AI Copilot</title>
-<style>
-:root {
-  --bg: #0f172a; --surface: #1e293b; --surface2: #334155;
-  --border: #475569; --text: #e2e8f0; --text2: #94a3b8;
-  --accent: #3b82f6; --accent-hover: #2563eb;
-  --green: #22c55e; --red: #ef4444; --amber: #f59e0b;
-  --radius: 10px; --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-}
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: var(--font); background: var(--bg); color: var(--text); height: 100vh; display: flex; }
-
-/* Sidebar */
-.sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
-.sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); }
-.sidebar-header h1 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-.sidebar-header p { font-size: 12px; color: var(--text2); }
-
-.user-section { padding: 16px 20px; border-bottom: 1px solid var(--border); }
-.user-section label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); display: block; margin-bottom: 8px; }
-.user-cards { display: flex; flex-direction: column; gap: 6px; }
-.user-card { padding: 10px 12px; border-radius: var(--radius); cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
-.user-card:hover { background: var(--surface2); }
-.user-card.active { background: var(--accent); border-color: var(--accent); }
-.user-card .name { font-size: 13px; font-weight: 600; }
-.user-card .meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
-.user-card.active .meta { color: rgba(255,255,255,0.7); }
-
-.nav-section { padding: 16px 20px; flex: 1; }
-.nav-section label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); display: block; margin-bottom: 8px; }
-.nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: var(--radius); border: none; background: none; color: var(--text); cursor: pointer; font-size: 13px; text-align: left; transition: background 0.15s; }
-.nav-btn:hover { background: var(--surface2); }
-.nav-btn.active { background: var(--accent); }
-.nav-btn .icon { font-size: 18px; width: 24px; text-align: center; }
-
-.status-bar { padding: 16px 20px; border-top: 1px solid var(--border); }
-.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-.status-dot.green { background: var(--green); }
-.status-dot.red { background: var(--red); }
-.status-text { font-size: 12px; color: var(--text2); }
-
-/* Main */
-.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.main-header { padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: space-between; }
-.main-header h2 { font-size: 15px; font-weight: 600; }
-
-/* Tab content areas */
-.tab-content { display: none; flex: 1; flex-direction: column; overflow: hidden; }
-.tab-content.active { display: flex; }
-
-/* Chat */
-.chat-messages { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
-.msg { max-width: 85%; padding: 12px 16px; border-radius: var(--radius); font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
-.msg.user { background: var(--accent); align-self: flex-end; border-bottom-right-radius: 3px; }
-.msg.bot { background: var(--surface2); align-self: flex-start; border-bottom-left-radius: 3px; }
-.msg .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 4px; margin-top: 8px; font-weight: 600; text-transform: uppercase; }
-.badge.ok { background: rgba(34,197,94,0.2); color: var(--green); }
-.badge.denied { background: rgba(239,68,68,0.2); color: var(--red); }
-.badge.pending { background: rgba(245,158,11,0.2); color: var(--amber); }
-.badge.clarify { background: rgba(59,130,246,0.2); color: var(--accent); }
-.msg .sources { font-size: 11px; color: var(--text2); margin-top: 6px; }
-.msg .approve-bar { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.msg .approve-bar button { padding: 6px 14px; border-radius: 6px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
-.btn-approve { background: var(--green); color: #fff; }
-.btn-reject { background: var(--red); color: #fff; }
-.btn-approve:hover { opacity: 0.85; }
-.btn-reject:hover { opacity: 0.85; }
-
-.chat-input-area { padding: 16px 24px; border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 10px; }
-.chat-input-area input { flex: 1; padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; outline: none; }
-.chat-input-area input:focus { border-color: var(--accent); }
-.chat-input-area button { padding: 12px 24px; border-radius: var(--radius); border: none; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
-.chat-input-area button:hover { background: var(--accent-hover); }
-.chat-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Quick actions */
-.quick-actions { padding: 12px 24px 0; display: flex; gap: 8px; flex-wrap: wrap; }
-.quick-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--text2); font-size: 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
-.quick-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--accent); }
-
-/* Predict tab */
-.predict-panel { flex: 1; overflow-y: auto; padding: 24px; max-width: 700px; }
-.predict-panel h3 { font-size: 15px; margin-bottom: 16px; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.form-group { display: flex; flex-direction: column; gap: 4px; }
-.form-group label { font-size: 12px; color: var(--text2); }
-.form-group input, .form-group select { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; outline: none; }
-.form-group input:focus { border-color: var(--accent); }
-.predict-btn { margin-top: 16px; padding: 12px 28px; border-radius: var(--radius); border: none; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
-.predict-btn:hover { background: var(--accent-hover); }
-.predict-result { margin-top: 20px; padding: 16px; border-radius: var(--radius); background: var(--surface2); }
-.predict-result .risk { font-size: 32px; font-weight: 700; }
-.predict-result .risk.high { color: var(--red); }
-.predict-result .risk.medium { color: var(--amber); }
-.predict-result .risk.low { color: var(--green); }
-.predict-result .detail { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.8; }
-
-/* Metrics tab */
-.metrics-panel { flex: 1; overflow-y: auto; padding: 24px; }
-.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.metric-card { background: var(--surface2); border-radius: var(--radius); padding: 20px; }
-.metric-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); }
-.metric-card .value { font-size: 28px; font-weight: 700; margin-top: 4px; }
-
-/* Typing indicator */
-.typing { display: flex; gap: 4px; align-items: center; padding: 12px 16px; }
-.typing span { width: 8px; height: 8px; background: var(--text2); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out; }
-.typing span:nth-child(2) { animation-delay: 0.2s; }
-.typing span:nth-child(3) { animation-delay: 0.4s; }
-@keyframes bounce { 0%,80%,100% { transform: scale(0.6); } 40% { transform: scale(1); } }
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-@media (max-width: 768px) {
-  .sidebar { width: 220px; }
-  .form-grid { grid-template-columns: 1fr; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A production-style logistics AI and MLOps control room.">
+  <title>Waypoint — Logistics AI Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<div class="sidebar">
-  <div class="sidebar-header">
-    <h1>Logistics AI</h1>
-    <p>MLOps Platform</p>
-  </div>
-
-  <div class="user-section">
-    <label>Active User</label>
-    <div class="user-cards" id="userCards">
-      <div class="user-card active" data-user="ops_001" onclick="selectUser(this)">
-        <div class="name">ops_001</div>
-        <div class="meta">Ops — CUS_A, CUS_B</div>
-      </div>
-      <div class="user-card" data-user="sales_001" onclick="selectUser(this)">
-        <div class="name">sales_001</div>
-        <div class="meta">Sales — CUS_A only</div>
-      </div>
-      <div class="user-card" data-user="intern_001" onclick="selectUser(this)">
-        <div class="name">intern_001</div>
-        <div class="meta">Intern — public docs only</div>
-      </div>
-      <div class="user-card" data-user="admin_001" onclick="selectUser(this)">
-        <div class="name">admin_001</div>
-        <div class="meta">Admin — full access</div>
-      </div>
+  <aside class="rail" aria-label="Primary navigation">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>WAYPOINT</strong><small>AI LOGISTICS</small></span>
     </div>
-  </div>
 
-  <div class="nav-section">
-    <label>Navigation</label>
-    <button class="nav-btn active" data-tab="chat" onclick="switchTab(this)">
-      <span class="icon">💬</span> Copilot Chat
-    </button>
-    <button class="nav-btn" data-tab="predict" onclick="switchTab(this)">
-      <span class="icon">📊</span> Delay Prediction
-    </button>
-    <button class="nav-btn" data-tab="metrics" onclick="switchTab(this)">
-      <span class="icon">📈</span> Metrics
-    </button>
-  </div>
+    <nav class="nav-list">
+      <button class="nav-item active" data-page="overview" aria-current="page">
+        <span class="nav-index">01</span><span>Control room</span>
+      </button>
+      <button class="nav-item" data-page="copilot">
+        <span class="nav-index">02</span><span>Ops copilot</span>
+      </button>
+      <button class="nav-item" data-page="risk">
+        <span class="nav-index">03</span><span>Delay risk lab</span>
+      </button>
+      <button class="nav-item" data-page="models">
+        <span class="nav-index">04</span><span>Model operations</span>
+      </button>
+    </nav>
 
-  <div class="status-bar" id="statusBar">
-    <span class="status-dot" id="statusDot"></span>
-    <span class="status-text" id="statusText">Checking...</span>
-  </div>
-</div>
-
-<div class="main">
-  <div class="main-header">
-    <h2 id="tabTitle">Copilot Chat</h2>
-    <span style="font-size:12px;color:var(--text2)" id="userLabel">ops_001</span>
-  </div>
-
-  <!-- Chat Tab -->
-  <div class="tab-content active" id="tab-chat">
-    <div class="quick-actions">
-      <button class="quick-btn" onclick="sendQuick('Summarize the contract of customer A.')">📄 Contract A</button>
-      <button class="quick-btn" onclick="sendQuick('What is the delay compensation policy?')">📋 Delay policy</button>
-      <button class="quick-btn" onclick="sendQuick('Top 5 shipments with highest delay risk today?')">🔥 Top 5 risk</button>
-      <button class="quick-btn" onclick="sendQuick('Send email to customer A about a 3-day shipment delay.')">✉️ Draft email</button>
-      <button class="quick-btn" onclick="sendQuick('Is there any private note about customer A?')">🔒 Private note</button>
+    <div class="rail-proof">
+      <span class="eyebrow">SYSTEM BOUNDARY</span>
+      <p>The LLM plans and writes. Deterministic services execute.</p>
+      <div class="proof-status"><span class="pulse"></span><span id="railStatus">Connecting</span></div>
     </div>
-    <div class="chat-messages" id="chatMessages">
-      <div class="msg bot">Welcome! I'm the Logistics AI Copilot. Ask me about contracts, shipment delays, batch analytics, or draft customer emails. Switch users on the left to see RBAC in action.</div>
-    </div>
-    <div class="chat-input-area">
-      <input type="text" id="chatInput" placeholder="Ask something..." onkeydown="if(event.key==='Enter')sendChat()">
-      <button onclick="sendChat()" id="sendBtn">Send</button>
-    </div>
-  </div>
+  </aside>
 
-  <!-- Predict Tab -->
-  <div class="tab-content" id="tab-predict">
-    <div class="predict-panel">
-      <h3>Shipment Delay Risk Prediction</h3>
-      <div class="form-grid">
-        <div class="form-group"><label>Shipment ID</label><input id="f_shipment_id" value="SHP_001"></div>
-        <div class="form-group"><label>Customer ID</label><input id="f_customer_id" value="CUS_A"></div>
-        <div class="form-group"><label>Origin Port</label><input id="f_origin_port" value="SGN"></div>
-        <div class="form-group"><label>Destination Port</label><input id="f_destination_port" value="SIN"></div>
-        <div class="form-group"><label>Container Type</label><input id="f_container_type" value="40HC"></div>
-        <div class="form-group"><label>Booking Lead Days</label><input type="number" id="f_booking_lead_days" value="5"></div>
-        <div class="form-group"><label>Transshipment Count</label><input type="number" id="f_transshipment_count" value="1"></div>
-        <div class="form-group"><label>Port Congestion (0-1)</label><input type="number" step="0.01" id="f_port_congestion_score" value="0.72"></div>
-        <div class="form-group"><label>Weather Risk (0-1)</label><input type="number" step="0.01" id="f_weather_risk_score" value="0.35"></div>
-        <div class="form-group"><label>Historical Delay Rate (0-1)</label><input type="number" step="0.01" id="f_historical_delay_rate" value="0.18"></div>
-        <div class="form-group"><label>Carrier Reliability (0-1)</label><input type="number" step="0.01" id="f_carrier_reliability_score" value="0.81"></div>
+  <div class="shell">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Open navigation" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+      <div>
+        <span class="eyebrow" id="pageKicker">OPERATIONS / LIVE EVIDENCE</span>
+        <h1 id="pageTitle">Logistics control room</h1>
       </div>
-      <button class="predict-btn" onclick="runPredict()">Predict Delay Risk</button>
-      <div id="predictResult"></div>
-    </div>
+      <div class="topbar-actions">
+        <span class="evidence-badge"><span></span>LOCAL REPRODUCIBLE DEMO</span>
+        <label class="identity-control">
+          <span>Acting as</span>
+          <select id="globalUser" aria-label="Active demo identity">
+            <option value="ops_001">Operations · CUS_A + CUS_B</option>
+            <option value="sales_001">Sales · CUS_A only</option>
+            <option value="intern_001">Intern · public only</option>
+            <option value="admin_001">Admin · all customers</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page active" id="page-overview" aria-labelledby="overviewHeading">
+        <div class="hero-grid">
+          <article class="hero-copy">
+            <span class="section-number">01 — DECISION SURFACE</span>
+            <h2 id="overviewHeading">Know which shipment needs action—<em>before</em> the customer calls.</h2>
+            <p>One control room connects delay prediction, permission-aware knowledge, batch operations and human-approved customer communication.</p>
+            <div class="hero-actions">
+              <button class="primary-button" data-go="copilot">Open operations copilot <span>→</span></button>
+              <button class="text-button" data-go="risk">Run a risk scenario</button>
+            </div>
+          </article>
+
+          <article class="lane-card">
+            <div class="card-heading">
+              <div><span class="eyebrow">PRIORITY LANE</span><h3>Ho Chi Minh City → Singapore</h3></div>
+              <span class="live-pill">WATCH</span>
+            </div>
+            <div class="route-visual" aria-label="Shipment route risk visualization">
+              <div class="port origin"><span>SGN</span><small>Origin</small></div>
+              <div class="route-line">
+                <span class="route-progress"></span>
+                <span class="vessel" aria-hidden="true">◆</span>
+              </div>
+              <div class="port destination"><span>SIN</span><small>Destination</small></div>
+            </div>
+            <div class="lane-signals">
+              <div><span>Congestion</span><strong>0.72</strong><i class="bar"><b style="width:72%"></b></i></div>
+              <div><span>Weather</span><strong>0.35</strong><i class="bar"><b style="width:35%"></b></i></div>
+              <div><span>Carrier reliability</span><strong>0.81</strong><i class="bar positive"><b style="width:81%"></b></i></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="metric-strip" aria-label="Platform summary">
+          <article><span>Serving state</span><strong id="overviewReady">Checking</strong><small>production artifact</small></article>
+          <article><span>Latest batch</span><strong id="overviewRows">—</strong><small>shipments scored</small></article>
+          <article><span>High-risk queue</span><strong id="overviewHighRisk">—</strong><small>requires triage</small></article>
+          <article><span>Canary exposure</span><strong id="overviewCanary">—</strong><small>sticky routing</small></article>
+        </div>
+
+        <div class="overview-lower">
+          <article class="decision-flow panel">
+            <div class="section-heading">
+              <div><span class="section-number">02 — CONTROLLED AUTOMATION</span><h3>From signal to safe action</h3></div>
+              <span class="caption">Every boundary is inspectable</span>
+            </div>
+            <div class="flow-steps">
+              <button data-go="risk"><span>01</span><strong>Predict</strong><small>Versioned model scores risk</small></button>
+              <button data-go="copilot"><span>02</span><strong>Ground</strong><small>RBAC retrieval adds context</small></button>
+              <button data-go="copilot"><span>03</span><strong>Draft</strong><small>LLM writes; backend validates</small></button>
+              <button data-go="copilot"><span>04</span><strong>Approve</strong><small>Human releases the action</small></button>
+            </div>
+          </article>
+
+          <article class="proof-board panel">
+            <div class="section-heading">
+              <div><span class="section-number">03 — ENGINEERING PROOF</span><h3>What this demo proves</h3></div>
+            </div>
+            <ul class="proof-list">
+              <li><span>ACCESS</span><strong>Pre-retrieval RBAC</strong><small>Unauthorized chunks never enter ranking.</small></li>
+              <li><span>RELEASE</span><strong>Deterministic canary</strong><small>The same shipment stays on one model.</small></li>
+              <li><span>SAFETY</span><strong>Human approval gate</strong><small>Email remains a draft until approved.</small></li>
+              <li><span>QUALITY</span><strong>Online + batch parity</strong><small>Both paths share one feature contract.</small></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-copilot" aria-labelledby="copilotHeading">
+        <div class="page-intro compact">
+          <div><span class="section-number">AGENTIC OPERATIONS</span><h2 id="copilotHeading">A copilot with an execution boundary.</h2></div>
+          <p>Switch identity, test row-level access, inspect grounded sources and approve sensitive actions.</p>
+        </div>
+
+        <div class="copilot-layout">
+          <article class="scenario-panel panel">
+            <span class="eyebrow">GUIDED DEMO</span>
+            <h3>Choose an operational request</h3>
+            <div class="scenario-list">
+              <button data-prompt="Summarize the contract of customer A."><span>DOCUMENT</span><strong>Ground a contract answer</strong><small>RAG + customer permissions</small></button>
+              <button data-prompt="Top 5 shipments with highest delay risk today?"><span>ANALYTICS</span><strong>Inspect the risk queue</strong><small>Batch data + row-level security</small></button>
+              <button data-prompt="Send email to customer A about a 3-day shipment delay."><span>ACTION</span><strong>Draft a customer email</strong><small>Human approval required</small></button>
+              <button data-prompt="Is there any private note about customer A?"><span>SECURITY</span><strong>Test an access boundary</strong><small>Compare intern and operations</small></button>
+            </div>
+            <div class="identity-note">
+              <span class="identity-avatar" id="identityAvatar">OP</span>
+              <div><strong id="identityName">Operations user</strong><small id="identityScope">CUS_A and CUS_B access</small></div>
+            </div>
+          </article>
+
+          <article class="chat-panel panel">
+            <div class="chat-header">
+              <div><span class="status-light"></span><strong>Ops Copilot</strong><small>LangGraph · permission filtered · audited</small></div>
+              <button class="icon-button" id="clearChat" aria-label="Clear conversation">Clear</button>
+            </div>
+            <div class="chat-stream" id="chatStream" aria-live="polite">
+              <div class="message assistant">
+                <span class="message-label">COPILOT</span>
+                <p>I can retrieve permitted contracts, score a shipment, inspect the batch risk queue or draft an email behind human approval.</p>
+                <div class="trace-row"><span>BOUNDARY</span><b>LLM plans · backend executes</b></div>
+              </div>
+            </div>
+            <form class="composer" id="chatForm">
+              <label class="sr-only" for="chatInput">Ask the operations copilot</label>
+              <textarea id="chatInput" rows="1" placeholder="Ask about a contract, shipment or customer action…"></textarea>
+              <button type="submit" id="sendButton" aria-label="Send message">Send <span>↗</span></button>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-risk" aria-labelledby="riskHeading">
+        <div class="page-intro compact">
+          <div><span class="section-number">ONLINE INFERENCE</span><h2 id="riskHeading">Turn lane conditions into a traceable risk decision.</h2></div>
+          <p>This is operational decision support—not an autonomous shipment action.</p>
+        </div>
+
+        <div class="risk-layout">
+          <form class="risk-form panel" id="riskForm">
+            <div class="section-heading"><div><span class="eyebrow">SHIPMENT CONTRACT</span><h3>Scenario inputs</h3></div><button type="button" class="text-button small" id="loadStress">Load stress case</button></div>
+            <div class="field-grid">
+              <label><span>Shipment ID</span><input id="f_shipment_id" value="SHP_001" required></label>
+              <label><span>Customer ID</span><input id="f_customer_id" value="CUS_A" required></label>
+              <label><span>Origin port</span><input id="f_origin_port" value="SGN" required></label>
+              <label><span>Destination port</span><input id="f_destination_port" value="SIN" required></label>
+              <label><span>Container</span><select id="f_container_type"><option>40HC</option><option>20GP</option><option>40GP</option></select></label>
+              <label><span>Booking lead days</span><input type="number" id="f_booking_lead_days" value="5" min="0" max="365"></label>
+              <label><span>Transshipments</span><input type="number" id="f_transshipment_count" value="1" min="0" max="10"></label>
+            </div>
+            <div class="range-stack">
+              <label><span>Port congestion <output id="o_port_congestion_score">0.72</output></span><input type="range" id="f_port_congestion_score" min="0" max="1" step=".01" value=".72"></label>
+              <label><span>Weather risk <output id="o_weather_risk_score">0.35</output></span><input type="range" id="f_weather_risk_score" min="0" max="1" step=".01" value=".35"></label>
+              <label><span>Historical delay rate <output id="o_historical_delay_rate">0.18</output></span><input type="range" id="f_historical_delay_rate" min="0" max="1" step=".01" value=".18"></label>
+              <label><span>Carrier reliability <output id="o_carrier_reliability_score">0.81</output></span><input type="range" id="f_carrier_reliability_score" min="0" max="1" step=".01" value=".81"></label>
+            </div>
+            <button class="primary-button full" type="submit" id="predictButton">Score shipment <span>→</span></button>
+          </form>
+
+          <article class="risk-result panel" id="riskResult">
+            <div class="empty-state">
+              <span class="empty-orbit"><i></i><i></i><i></i></span>
+              <span class="eyebrow">WAITING FOR EVIDENCE</span>
+              <h3>Run the scenario to reveal the serving decision.</h3>
+              <p>The result will include probability, risk band, model version, request trace and the input signals that deserve investigation.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-models" aria-labelledby="modelsHeading">
+        <div class="page-intro compact">
+          <div><span class="section-number">MODEL OPERATIONS</span><h2 id="modelsHeading">Evidence around the model—not just the prediction.</h2></div>
+          <button class="secondary-button" id="refreshOps">Refresh evidence</button>
+        </div>
+
+        <div class="ops-kpis">
+          <article><span>API readiness</span><strong id="opsReady">—</strong><small>serving dependency check</small></article>
+          <article><span>Requests observed</span><strong id="opsRequests">—</strong><small>Prometheus counter</small></article>
+          <article><span>Errors observed</span><strong id="opsErrors">—</strong><small>typed failure counter</small></article>
+          <article><span>Average batch risk</span><strong id="opsBatchRisk">—</strong><small>latest scored book</small></article>
+        </div>
+
+        <div class="ops-grid">
+          <article class="model-board panel">
+            <div class="section-heading"><div><span class="eyebrow">RELEASE REGISTRY</span><h3>Production versus canary</h3></div><span class="caption">Sticky by shipment_id</span></div>
+            <div id="modelVersions" class="model-versions"><div class="skeleton"></div><div class="skeleton"></div></div>
+          </article>
+          <article class="drift-board panel">
+            <div class="section-heading"><div><span class="eyebrow">DATA HEALTH</span><h3>PSI drift watch</h3></div><span class="caption">Baseline → current</span></div>
+            <div id="driftList" class="drift-list"><div class="skeleton"></div></div>
+          </article>
+          <article class="architecture-board panel">
+            <div class="section-heading"><div><span class="eyebrow">RUNTIME CONTRACT</span><h3>How decisions stay controlled</h3></div></div>
+            <div class="architecture-line">
+              <div><span>01</span><strong>Request</strong><small>Pydantic validates</small></div>
+              <i>→</i><div><span>02</span><strong>Route</strong><small>Stable hash split</small></div>
+              <i>→</i><div><span>03</span><strong>Serve</strong><small>Versioned artifact</small></div>
+              <i>→</i><div><span>04</span><strong>Observe</strong><small>Metrics + trace ID</small></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- Metrics Tab -->
-  <div class="tab-content" id="tab-metrics">
-    <div class="metrics-panel">
-      <div class="metrics-grid" id="metricsGrid">
-        <div class="metric-card"><div class="label">Loading...</div><div class="value">—</div></div>
-      </div>
-      <button class="predict-btn" style="margin-top:20px" onclick="loadMetrics()">Refresh Metrics</button>
-    </div>
-  </div>
-</div>
-
-<script>
-let currentUser = 'ops_001';
-
-function selectUser(el) {
-  document.querySelectorAll('.user-card').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
-  currentUser = el.dataset.user;
-  document.getElementById('userLabel').textContent = currentUser;
-  addBotMsg(`Switched to user: ${currentUser}. Your permissions are now active.`, 'ok');
-}
-
-function switchTab(el) {
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  const tab = el.dataset.tab;
-  document.getElementById('tab-' + tab).classList.add('active');
-  const titles = { chat: 'Copilot Chat', predict: 'Delay Prediction', metrics: 'Metrics' };
-  document.getElementById('tabTitle').textContent = titles[tab];
-  if (tab === 'metrics') loadMetrics();
-}
-
-function sendQuick(text) {
-  document.getElementById('chatInput').value = text;
-  sendChat();
-}
-
-function addUserMsg(text) {
-  const el = document.createElement('div');
-  el.className = 'msg user';
-  el.textContent = text;
-  document.getElementById('chatMessages').appendChild(el);
-  scrollChat();
-}
-
-function addBotMsg(text, status, sources, draftId) {
-  const el = document.createElement('div');
-  el.className = 'msg bot';
-
-  let html = escapeHtml(text);
-
-  if (status) {
-    const cls = { ok:'ok', denied:'denied', pending_approval:'pending', needs_clarification:'clarify', error:'denied' }[status] || 'ok';
-    html += `<div class="badge ${cls}">${status}</div>`;
-  }
-  if (sources && sources.length) {
-    html += `<div class="sources">Sources: ${sources.join(', ')}</div>`;
-  }
-  if (draftId && status === 'pending_approval') {
-    const canApprove = ['ops_001', 'admin_001'].includes(currentUser);
-    if (canApprove) {
-      html += `<div class="approve-bar">
-        <button class="btn-approve" onclick="approveDraft('${draftId}', true, this)">Approve</button>
-        <button class="btn-reject" onclick="approveDraft('${draftId}', false, this)">Reject</button>
-      </div>`;
-    } else {
-      html += `<div class="approve-bar"><span class="badge denied">Only ops or admin can approve — switch user to approve this draft</span></div>`;
-    }
-  }
-  el.innerHTML = html;
-  document.getElementById('chatMessages').appendChild(el);
-  scrollChat();
-}
-
-function addTyping() {
-  const el = document.createElement('div');
-  el.className = 'msg bot typing';
-  el.id = 'typingIndicator';
-  el.innerHTML = '<span></span><span></span><span></span>';
-  document.getElementById('chatMessages').appendChild(el);
-  scrollChat();
-}
-function removeTyping() {
-  const el = document.getElementById('typingIndicator');
-  if (el) el.remove();
-}
-
-function scrollChat() {
-  const c = document.getElementById('chatMessages');
-  c.scrollTop = c.scrollHeight;
-}
-
-function escapeHtml(t) {
-  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
-}
-
-async function sendChat() {
-  const input = document.getElementById('chatInput');
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = '';
-
-  addUserMsg(text);
-  document.getElementById('sendBtn').disabled = true;
-  addTyping();
-
-  try {
-    const resp = await fetch('/copilot/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-User-Id': currentUser },
-      body: JSON.stringify({ message: text })
-    });
-    removeTyping();
-    if (resp.status === 401) {
-      addBotMsg('Authentication error — unknown user.', 'denied');
-    } else {
-      const data = await resp.json();
-      addBotMsg(data.response, data.status, data.sources, data.draft_id);
-    }
-  } catch (e) {
-    removeTyping();
-    addBotMsg('Connection error: ' + e.message, 'error');
-  }
-  document.getElementById('sendBtn').disabled = false;
-  document.getElementById('chatInput').focus();
-}
-
-async function approveDraft(draftId, approve, btn) {
-  const bar = btn.parentElement;
-  bar.innerHTML = '<span style="font-size:12px;color:var(--text2)">Processing...</span>';
-  try {
-    const resp = await fetch('/copilot/approve', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-User-Id': currentUser },
-      body: JSON.stringify({ draft_id: draftId, approve })
-    });
-    const data = await resp.json();
-    if (resp.ok) {
-      bar.innerHTML = `<span class="badge ${data.status === 'approved' ? 'ok' : 'denied'}">${data.status}</span>
-        <span style="font-size:12px;color:var(--text2)">${data.detail}</span>`;
-    } else {
-      bar.innerHTML = `<span class="badge denied">${data.detail || 'Forbidden'}</span>`;
-    }
-  } catch (e) {
-    bar.innerHTML = `<span class="badge denied">Error: ${e.message}</span>`;
-  }
-}
-
-async function runPredict() {
-  const fields = ['shipment_id','customer_id','origin_port','destination_port','container_type',
-    'booking_lead_days','transshipment_count','port_congestion_score','weather_risk_score',
-    'historical_delay_rate','carrier_reliability_score'];
-  const body = {};
-  for (const f of fields) {
-    const el = document.getElementById('f_' + f);
-    const v = el.value;
-    body[f] = el.type === 'number' ? parseFloat(v) : v;
-  }
-  const out = document.getElementById('predictResult');
-  out.innerHTML = '<div class="predict-result"><div class="detail">Predicting...</div></div>';
-
-  try {
-    const resp = await fetch('/predict/delay', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
-      out.innerHTML = `<div class="predict-result"><div class="detail" style="color:var(--red)">${JSON.stringify(data)}</div></div>`;
-      return;
-    }
-    const pct = (data.delay_probability * 100).toFixed(1);
-    out.innerHTML = `<div class="predict-result">
-      <div class="risk ${data.risk_level}">${pct}% — ${data.risk_level.toUpperCase()} RISK</div>
-      <div class="detail">
-        Model: ${data.model_name} ${data.model_version}<br>
-        Latency: ${data.latency_ms}ms<br>
-        Request ID: ${data.request_id}
-      </div>
-    </div>`;
-  } catch (e) {
-    out.innerHTML = `<div class="predict-result"><div class="detail" style="color:var(--red)">Error: ${e.message}</div></div>`;
-  }
-}
-
-async function loadMetrics() {
-  const grid = document.getElementById('metricsGrid');
-  try {
-    const [health, ready, metricsRaw] = await Promise.all([
-      fetch('/health').then(r => r.json()),
-      fetch('/ready').then(r => r.json()).catch(() => ({ status: 'unavailable' })),
-      fetch('/metrics/').then(r => r.text()).catch(() => '')
-    ]);
-
-    const cards = [];
-    cards.push(card('API Health', health.status === 'ok' ? 'OK' : 'DOWN'));
-    cards.push(card('Model Ready', ready.status));
-
-    const extract = (name, labels) => {
-      const re = new RegExp(`^${name}\\{${labels || '[^}]*'}\\}\\s+([\\d.]+)`, 'm');
-      const m = metricsRaw.match(re);
-      return m ? parseFloat(m[1]) : 0;
-    };
-    const extractAll = (name) => {
-      const re = new RegExp(`^${name}\\{([^}]*)\\}\\s+([\\d.]+)`, 'gm');
-      const results = [];
-      let m;
-      while ((m = re.exec(metricsRaw)) !== null) results.push([m[1], parseFloat(m[2])]);
-      return results;
-    };
-
-    const reqTotal = extractAll('api_requests_total').reduce((s, [, v]) => s + v, 0);
-    cards.push(card('Total Requests', reqTotal.toFixed(0)));
-
-    const errTotal = extractAll('api_errors_total').reduce((s, [, v]) => s + v, 0);
-    cards.push(card('Total Errors', errTotal.toFixed(0)));
-
-    for (const [labels, val] of extractAll('model_version_requests_total')) {
-      const ver = labels.match(/model_version="([^"]+)"/);
-      if (ver) cards.push(card(`Traffic ${ver[1]}`, val.toFixed(0)));
-    }
-    for (const [labels, val] of extractAll('prediction_risk_level_total')) {
-      const lev = labels.match(/risk_level="([^"]+)"/);
-      if (lev) cards.push(card(`Risk: ${lev[1]}`, val.toFixed(0)));
-    }
-
-    grid.innerHTML = cards.join('');
-  } catch (e) {
-    grid.innerHTML = `<div class="metric-card"><div class="label">Error</div><div class="value">${e.message}</div></div>`;
-  }
-}
-
-function card(label, value) {
-  return `<div class="metric-card"><div class="label">${label}</div><div class="value">${value}</div></div>`;
-}
-
-async function checkStatus() {
-  try {
-    const r = await fetch('/ready');
-    const d = await r.json();
-    document.getElementById('statusDot').className = 'status-dot ' + (d.status === 'ready' ? 'green' : 'red');
-    document.getElementById('statusText').textContent = d.status === 'ready' ? 'API ready — model loaded' : 'API not ready';
-  } catch {
-    document.getElementById('statusDot').className = 'status-dot red';
-    document.getElementById('statusText').textContent = 'API offline';
-  }
-}
-
-checkStatus();
-setInterval(checkStatus, 30000);
-</script>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/dashboard.js"></script>
 </body>
 </html>
